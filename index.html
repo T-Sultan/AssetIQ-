@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AssetIQ Energies · AI Predictive Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ov" id="login" role="dialog" aria-modal="true">
+ <form id="lf" class="pn lc">
+  <div class="logo">Asset<b>IQ</b> Energies</div>
+  <h2>AI Predictive Maintenance Simulator</h2>
+  <div class="mu">Authorised pilot staff only: Software Engineer, Project Manager, Managing Director and Chief Financial Officer.</div>
+  <label for="lu">Username</label><input id="lu" type="text" autocomplete="username" required>
+  <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+  <label class="mu"><input id="sh" type="checkbox"> Show password</label>
+  <div id="le" role="alert" style="color:var(--cr)"></div>
+  <button class="on" type="submit">Sign in</button>
+ </form>
+</div>
+<div id="msg" role="status"></div>
+<div id="app">
+<header>
+ <div class="logo">Asset<b>IQ</b> Energies</div>
+ <div><strong>Shell Flow Station 1 · Port Harcourt</strong><div class="mu sm">Niger Delta · 14 assets · simulated data</div></div>
+ <select id="mode" aria-label="System mode"><option value="cc">Advisory</option><option value="cc">Monitoring only</option><option value="sim">Maintenance planning</option><option value="reg">Inspection readiness</option><option value="evi">Management summary</option></select>
+ <span class="mu" id="clock"></span><div class="sp"></div>
+ <button id="run">Pause</button><button id="spd">Speed 1×</button><button id="auto">Staff verify: manual</button><button id="theme">Light theme</button>
+ <button id="pdf" class="on">PDF report</button><button id="out">Sign out</button>
+ <div class="mu sm" id="who" style="width:100%"></div>
+</header>
+<main>
+<section class="pn banner" id="banner" aria-live="polite"></section>
+<section class="kpis" id="kpis"></section>
+<nav id="tabs"><button data-t="cc" class="on">Command centre</button><button data-t="twin">AI asset twin</button><button data-t="sim">What-if predictor</button><button data-t="reg">14-asset register</button><button data-t="evi">Pilot evidence</button><button data-t="plan">Architecture &amp; funding</button></nav>
+
+<section id="t-cc">
+ <div class="assets" id="assets" style="margin-bottom:12px"></div>
+ <div class="cols">
+  <div class="pn wrap"><h3>AI maintenance priority (failure probability × consequence)</h3><table><thead><tr><th>#</th><th>Asset</th><th>Health</th><th>30-day failure probability</th><th>Remaining life</th><th>Recommended action</th></tr></thead><tbody id="prio"></tbody></table></div>
+  <div class="pn"><h3>Risk matrix</h3><div class="matrix" id="matrix"></div><div class="mu sm" style="margin-top:6px">Columns: consequence 1 (low) to 5 (severe). Rows: 30-day failure probability.</div></div>
+ </div>
+ <div class="two"><div class="pn"><h3>Advisory alert queue</h3><div class="scroll" id="alerts"></div></div><div class="pn"><h3>Event log</h3><div class="log" id="log"></div></div></div>
+</section>
+
+<section id="t-twin" class="hid">
+ <div class="pn" style="margin-bottom:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select id="pick" aria-label="Asset"></select><span class="mu" id="meta"></span></div></div>
+ <div class="charts" id="charts"></div>
+ <div class="two">
+  <div class="pn"><h3>AI diagnosis (neural classifier)</h3><div id="probs"></div><h3 style="margin-top:14px">Why: sensor contribution</h3><div id="why"></div><div id="advice" style="margin-top:10px"></div></div>
+  <div class="pn"><h3>Degradation forecast, next 30 days</h3><canvas class="big" id="fc"></canvas><div class="mu sm">Solid: observed health deviation. Dashed: AI trend forecast with uncertainty band. Red line: warning limit.</div><div id="fcText" style="margin-top:8px"></div></div>
+ </div>
+ <div class="pn"><h3>Test the AI</h3><div class="mu" style="margin-bottom:8px">Inject a developing fault, or a harmless operating change to check that the AI does not raise a false alarm.</div><div id="inj" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+</section>
+
+<section id="t-sim" class="hid">
+ <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))">
+  <div class="pn ctl"><h3>Scenario</h3>
+   <label for="wa">Asset</label><select id="wa"></select><label for="wm">Failure mode</label><select id="wm"></select>
+   <label>Current degradation: <b id="o-wd"></b></label><input type="range" id="wd" min="0" max="95" value="40">
+   <label>Operating load: <b id="o-wl"></b></label><input type="range" id="wl" min="60" max="130" value="100">
+   <label>Planned maintenance on day: <b id="o-wp"></b></label><input type="range" id="wp" min="1" max="90" value="20">
+   <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button id="live">Use live asset state</button><button id="best" class="on">Apply AI optimum day</button></div>
+  </div>
+  <div class="pn" style="grid-column:span 1"><h3>Monte Carlo forecast (1,000 simulated futures, 90 days)</h3><canvas class="big" id="mc"></canvas><div class="mu sm">Line: median degradation. Band: 10th to 90th percentile. Red: failure limit. Vertical: planned maintenance day.</div></div>
+ </div>
+ <div class="kpis" id="wk"></div>
+ <div class="pn wrap"><h3>Strategy comparison</h3><table><thead><tr><th>Strategy</th><th>Chance of unplanned failure</th><th>Expected event cost</th><th>Cost per operating day</th></tr></thead><tbody id="wt"></tbody></table><div class="mu sm" style="margin-top:6px">Planning assumptions only: an unplanned failure costs 2.5× the downtime and 3× the repair spend of a planned job.</div></div>
+</section>
+
+<section id="t-reg" class="hid"><div class="pn wrap"><h3>14 monitored assets</h3><table><thead><tr><th>No.</th><th>Tag</th><th>Asset</th><th>Pilot priority</th><th>What is monitored</th><th>Failure modes modelled</th><th>Source</th></tr></thead><tbody id="regb"></tbody></table></div></section>
+
+<section id="t-evi" class="hid"><div class="kpis" id="ev"></div>
+ <div class="pn" style="margin-bottom:12px"><h3>AI model card</h3><div id="card"></div></div>
+ <div class="pn wrap"><h3>Alert ledger</h3><table><thead><tr><th>Raised</th><th>Asset</th><th>Failure mode</th><th>Severity</th><th>Confidence</th><th>Outcome</th><th>Response</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
+
+<section id="t-plan" class="hid"><div class="two">
+ <div class="pn wrap"><h3>Read-only data path</h3><table><tbody><tr><td>1</td><td>Existing sensors and PLC/DCS tags, reused first</td></tr><tr><td>2</td><td>New sensors only for agreed failure modes</td></tr><tr><td>3</td><td>Read-only OPC UA gateway and DMZ at the OT/IT boundary, no write-back</td></tr><tr><td>4</td><td>Historian with data quality flags</td></tr><tr><td>5</td><td>AssetIQ AI analytics: anomaly score, diagnosis, remaining life</td></tr><tr><td>6</td><td>Qualified staff verify, inspect and decide</td></tr></tbody></table>
+ <h3 style="margin-top:14px">26-week pilot</h3><table><tbody><tr><td>Weeks 1–4</td><td>Site survey, asset selection, failure-mode workshop, cybersecurity review</td></tr><tr><td>Weeks 5–8</td><td>Install missing sensors, connect gateway, check data quality</td></tr><tr><td>Weeks 9–20</td><td>Advisory run: staff verify every alert</td></tr><tr><td>Weeks 21–26</td><td>Evidence pack for operator, Ministry and investors</td></tr></tbody></table></div>
+ <div class="pn"><h3>US$100,000 pilot allocation</h3><div id="fund"></div><div class="mu sm">This budget was set for the earlier 4-asset pilot. Re-cost it, or pilot a priority subset of the 14.</div></div>
+</div></section>
+</main>
+</div>
+<script src="report.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
